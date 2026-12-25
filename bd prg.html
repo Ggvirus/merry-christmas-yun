@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dear my cx ka lyy · Merry Christmas & Happy 2Y 2M</title>
+  <style>
+    :root {
+      --bg1: #090d16;
+      --bg2: #1a1224;
+      --glass: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f7f4ef;
+      --muted: #c6bfd2;
+      --gold: #f2c572;
+      --rose: #ff6b8b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      color: var(--text);
+      font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 107, 139, 0.2), transparent 42%),
+        radial-gradient(circle at 82% 20%, rgba(242, 197, 114, 0.22), transparent 45%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow-x: hidden;
+    }
+
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: min(440px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      font-size: 0.84rem;
+    }
+
+    .countdown {
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .stage {
+      position: relative;
+      border-radius: 28px;
+      padding: 52px 22px 22px;
+      margin-top: 46px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+    }
+
+    .mascot {
+      position: absolute;
+      top: -66px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 112px;
+      cursor: pointer;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+      animation: bob 2.8s ease-in-out infinite;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mascot.hop {
+      animation: hop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateX(-50%) translateY(0) rotate(-1.5deg); }
+      50% { transform: translateX(-50%) translateY(-5px) rotate(1.5deg); }
+    }
+
+    @keyframes hop {
+      0% { transform: translateX(-50%) translateY(0) scale(1); }
+      40% { transform: translateX(-50%) translateY(-22px) scale(1.08); }
+      75% { transform: translateX(-50%) translateY(2px) scale(0.96); }
+      100% { transform: translateX(-50%) translateY(0) scale(1); }
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(242, 197, 114, 0.14);
+      border: 1px solid rgba(242, 197, 114, 0.35);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .badge.rose {
+      background: rgba(255, 107, 139, 0.14);
+      border-color: rgba(255, 107, 139, 0.38);
+      color: #ff9eb5;
+    }
+
+    .dear {
+      text-align: center;
+      font-size: 0.92rem;
+      color: #ff9eb5;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: clamp(1.5rem, 5.6vw, 2rem);
+      line-height: 1.12;
+      margin-bottom: 14px;
+    }
+
+    .deck {
+      position: relative;
+      height: 210px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .polaroid {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      padding: 14px 14px 16px;
+      background: #fbf8f3;
+      color: #1a1820;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .polaroid .photo {
+      flex: 1;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #fff;
+      background: var(--grad);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .polaroid .photo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.32), transparent 60%);
+    }
+
+    .polaroid .caption {
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: #4b4453;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .primary {
+      border: none;
+      border-radius: 16px;
+      padding: 13px 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #15111a;
+      background: linear-gradient(135deg, var(--gold), #ff9eb5);
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(255, 107, 139, 0.28);
+    }
+
+    .secondary {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 15px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .drawer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.45s ease, opacity 0.35s ease;
+      opacity: 0;
+    }
+
+    .drawer.open {
+      max-height: 260px;
+      opacity: 1;
+      margin-top: 14px;
+    }
+
+    .drawer-inner {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(10, 12, 20, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.58;
+    }
+
+    .drawer-inner strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <div class="wrap">
+    <div class="topbar">
+      <span id="clockLabel">Dec 25 in <span class="countdown" id="timer">--:--:--</span></span>
+      <button class="pill-btn" id="soundBtn" type="button">♪ Chime: Off</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <!-- Cute Snoopy-style plush doll -->
+      <svg class="mascot" id="snoopy" viewBox="0 0 120 120" aria-label="Tap the puppy doll">
+        <ellipse cx="60" cy="92" rx="22" ry="18" fill="#ffffff" stroke="#1e1b24" stroke-width="3.2"/>
+        <ellipse cx="47" cy="106" rx="9" ry="5.5" fill="#ffffff" stroke="#1e1b24" stroke-width="3"/>
+        <ellipse cx="73" cy="106" rx="9" ry="5.5" fill="#ffffff" stroke="#1e1b24" stroke-width="3"/>
+        <path d="M40 76 Q60 88 80 76 Q78 86 60 89 Q42 86 40 76Z" fill="#e63946" stroke="#1e1b24" stroke-width="2.6"/>
+        <path d="M68 83 L74 100 L82 97 L75 81Z" fill="#e63946" stroke="#1e1b24" stroke-width="2.4" stroke-linejoin="round"/>
+        <ellipse cx="32" cy="58" rx="10" ry="19" transform="rotate(14 32 58)" fill="#1e1b24"/>
+        <ellipse cx="88" cy="58" rx="10" ry="19" transform="rotate(-14 88 58)" fill="#1e1b24"/>
+        <ellipse cx="60" cy="54" rx="27" ry="24" fill="#ffffff" stroke="#1e1b24" stroke-width="3.2"/>
+        <ellipse cx="60" cy="60" rx="12" ry="9" fill="#ffffff"/>
+        <ellipse cx="41" cy="59" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.7"/>
+        <ellipse cx="79" cy="59" rx="5.5" ry="3.2" fill="#ff9eb5" opacity="0.7"/>
+        <circle cx="49" cy="50" r="3.4" fill="#1e1b24"/>
+        <circle cx="71" cy="50" r="3.4" fill="#1e1b24"/>
+        <circle cx="48" cy="48.8" r="1.1" fill="#ffffff"/>
+        <circle cx="70" cy="48.8" r="1.1" fill="#ffffff"/>
+        <ellipse cx="60" cy="56.5" rx="5.8" ry="4.4" fill="#1e1b24"/>
+        <ellipse cx="58.2" cy="55.2" rx="1.8" ry="1.1" fill="#ffffff" opacity="0.8"/>
+        <path d="M54 64 Q60 69 66 64" fill="none" stroke="#1e1b24" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M35 39 Q55 10 86 24 Q74 28 84 40 Z" fill="#e63946" stroke="#1e1b24" stroke-width="2.8" stroke-linejoin="round"/>
+        <rect x="33" y="34" width="54" height="10" rx="5" fill="#ffffff" stroke="#1e1b24" stroke-width="2.8"/>
+        <circle cx="88" cy="24" r="6.5" fill="#ffffff" stroke="#1e1b24" stroke-width="2.6"/>
+      </svg>
+
+      <div class="badges">
+        <span class="badge">Dec 25 · Christmas</span>
+        <span class="badge rose">2 Years · 2 Months</span>
+      </div>
+
+      <p class="dear">Dear my cx ka lyy ♥</p>
+      <h1>Merry Christmas,<br /><span style="color:var(--gold)">&amp; happy 26 months to us</span></h1>
+
+      <div class="deck" id="deck" title="Tap to flip cards">
+        <div class="polaroid" style="--grad: linear-gradient(135deg, #ff6b8b, #7c3aed);">
+          <div class="photo">“2 years and 2 months later, you’re still my favorite person to come home to, prr pl nwww.”</div>
+          <div class="caption"><span>26 Months</span><span>Tap →</span></div>
+        </div>
+        <div class="polaroid" style="--grad: linear-gradient(135deg, #0ea5e9, #10b981);">
+          <div class="photo">“Thank you for staying patient, and right here through everything prr cx ka lyy yay”</div>
+          <div class="caption"><span>All This Time</span><span>Tap →</span></div>
+        </div>
+        <div class="polaroid" style="--grad: linear-gradient(135deg, #f59e0b, #e11d48);">
+          <div class="photo">“Merry Christmassssss hohoho, love. Here’s to every December still ahead of us, but sorry for not being around you on this christmasTT”</div>
+          <div class="caption"><span>Dec 25</span><span>Tap →</span></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="burstBtn" type="button">Celebrate Midnight ✦</button>
+        <button class="secondary" id="letterBtn" type="button">Letter</button>
+      </div>
+
+      <div class="drawer" id="drawer">
+        <div class="drawer-inner">
+          <strong>Dear my cx ka lyy,</strong> happy 2 years &amp; 2 months, and Merry Christmas. It feels right that both days landed together every year. Thank you for 26 months of choosing me, making hard days softer, and turning ordinary nights into memories I never want to forget. I love you today and into the next year and plus fighting for your final examination. Hope you do it best and play it hard.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const timerEl = document.getElementById("timer");
+    const clockLabel = document.getElementById("clockLabel");
+
+    function tickClock() {
+      const now = new Date();
+      const target = new Date(now.getFullYear(), 11, 25, 0, 0, 0);
+      const diff = target - now;
+
+      if (diff <= 0) {
+        clockLabel.innerHTML = `<span class="countdown">Merry Christmas · Happy 2Y 2M ✦</span>`;
+        return;
+      }
+
+      const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      timerEl.textContent = `${h}:${m}:${s}`;
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    const snoopy = document.getElementById("snoopy");
+    snoopy.addEventListener("click", () => {
+      snoopy.classList.remove("hop");
+      void snoopy.offsetWidth;
+      snoopy.classList.add("hop");
+      const r = snoopy.getBoundingClientRect();
+      spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 22, true);
+      if (audioCtx && playing) playBell(880);
+    });
+
+    const deck = document.getElementById("deck");
+    const cards = Array.from(deck.querySelectorAll(".polaroid")).reverse();
+    let order = [...cards];
+
+    function layoutDeck() {
+      order.forEach((card, i) => {
+        const depth = order.length - 1 - i;
+        const rot = (depth - 1) * 4.5;
+        const y = depth * 6;
+        const scale = 1 - depth * 0.045;
+        card.style.zIndex = i + 1;
+        card.style.opacity = depth > 2 ? 0 : 1;
+        card.style.transform = `translateY(${y}px) scale(${scale}) rotate(${rot}deg)`;
+      });
+    }
+    layoutDeck();
+
+    deck.addEventListener("click", (e) => {
+      const top = order.pop();
+      top.style.transform = "translateX(140%) rotate(18deg)";
+      top.style.opacity = "0";
+      setTimeout(() => {
+        order.unshift(top);
+        layoutDeck();
+      }, 220);
+      spawnBurst(e.clientX, e.clientY, 18, false);
+    });
+
+    const stage = document.getElementById("stage");
+    stage.addEventListener("pointermove", (e) => {
+      const r = stage.getBoundingClientRect();
+      const rx = ((e.clientY - r.top) / r.height - 0.5) * -6;
+      const ry = ((e.clientX - r.left) / r.width - 0.5) * 8;
+      stage.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+    stage.addEventListener("pointerleave", () => {
+      stage.style.transform = "rotateX(0deg) rotateY(0deg)";
+    });
+
+    document.getElementById("letterBtn").addEventListener("click", () => {
+      document.getElementById("drawer").classList.toggle("open");
+    });
+
+    let audioCtx = null, chimeTimer = null, playing = false;
+    const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 587.33];
+    let nIdx = 0;
+
+    function playBell(freq) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.45);
+    }
+
+    const soundBtn = document.getElementById("soundBtn");
+    soundBtn.addEventListener("click", () => {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      playing = !playing;
+      soundBtn.textContent = playing ? "♪ Chime: On" : "♪ Chime: Off";
+      if (playing) {
+        playBell(notes[nIdx++ % notes.length]);
+        chimeTimer = setInterval(() => playBell(notes[nIdx++ % notes.length]), 520);
+      } else {
+        clearInterval(chimeTimer);
+      }
+    });
+
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    let snow = [], bursts = [];
+
+    function resize() {
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+      snow = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.2 + 0.7,
+        vy: Math.random() * 1.1 + 0.4,
+        vx: Math.random() * 0.6 - 0.3
+      }));
+    }
+
+    function spawnBurst(x, y, count = 42, hearts = false) {
+      const palette = ["#f2c572", "#ff6b8b", "#6ee7b7", "#93c5fd", "#fff"];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const speed = Math.random() * 5 + 2;
+        bursts.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.8,
+          life: 1,
+          size: Math.random() * 5 + 5,
+          color: hearts ? (i % 2 === 0 ? "#ff6b8b" : "#ffb3c6") : palette[i % palette.length],
+          heart: hearts
+        });
+      }
+    }
+
+    document.getElementById("burstBtn").addEventListener("click", (e) => {
+      const r = e.target.getBoundingClientRect();
+      spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 55, false);
+      if (audioCtx && playing) playBell(1046.5);
+    });
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "rgba(255,255,255,0.72)";
+      for (const s of snow) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        s.y += s.vy; s.x += s.vx;
+        if (s.y > canvas.height) { s.y = -4; s.x = Math.random() * canvas.width; }
+      }
+
+      bursts = bursts.filter((p) => p.life > 0.02);
+      for (const p of bursts) {
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        if (p.heart) {
+          ctx.font = `${p.size + 6}px sans-serif`;
+          ctx.fillText("♥", p.x, p.y);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size / 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.14;
+        p.life *= 0.96;
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+
+    addEventListener("resize", resize);
+    resize();
+    loop();
+  </script>
+</body>
+</html>
